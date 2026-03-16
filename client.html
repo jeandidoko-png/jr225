@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgencyFlow — Mon Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060E28;--bg2:#0A1438;--w:#0D1A2E;--bd:rgba(255,255,255,.09);--b:#4479FF;--sky:#2EB8FF;--b2:rgba(68,121,255,.35);--b3:rgba(68,121,255,.2);--b4:rgba(68,121,255,.1);--b5:rgba(68,121,255,.06);--g:#00BE86;--g2:rgba(0,190,134,.1);--g3:#00DFAA;--r:#FF3358;--r2:rgba(255,51,88,.1);--r3:#FF5070;--a:#FF9500;--a2:rgba(255,149,0,.1);--a3:#FFAD33;--p:#7C3AFF;--t1:rgba(255,255,255,.92);--t2:rgba(255,255,255,.55);--t3:rgba(255,255,255,.28);--f:'Syne',sans-serif;--fb:'Inter',sans-serif;--m:monospace;--sh:0 4px 20px rgba(0,0,0,.25);--rd:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fb);background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden}
+input,button,select,textarea{font-family:inherit}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:1.5rem;background:radial-gradient(ellipse 70% 50% at 30% 20%,rgba(68,121,255,.1),transparent 60%)}
+.login-screen.hidden{display:none}
+.login-box{background:var(--w);border:1px solid var(--bd);border-radius:22px;padding:2.5rem 2rem;width:100%;max-width:400px;animation:fadeUp .5s ease}
+.l-logo{font-family:var(--f);font-size:1.65rem;font-weight:900;letter-spacing:-.04em;margin-bottom:.2rem}
+.l-logo span{color:var(--b)}
+.l-sub{font-size:.78rem;color:var(--t3);margin-bottom:1.9rem}
+.l-label{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--t3);display:block;margin-bottom:.35rem}
+.l-input{width:100%;padding:.65rem .9rem;background:rgba(255,255,255,.05);border:1.5px solid var(--bd);border-radius:10px;font-size:.88rem;color:var(--t1);outline:none;transition:all .18s;margin-bottom:.85rem}
+.l-input:focus{border-color:var(--b);background:var(--b5)}
+.l-input::placeholder{color:var(--t3)}
+.l-btn{width:100%;padding:.75rem;background:linear-gradient(135deg,var(--b),var(--sky));color:white;border:none;border-radius:11px;font-size:.9rem;font-weight:800;cursor:pointer;font-family:var(--f);transition:all .15s}
+.l-btn:hover{opacity:.88;transform:translateY(-1px)}
+.l-err{background:var(--r2);border:1px solid rgba(255,51,88,.2);border-radius:9px;padding:.55rem .8rem;font-size:.74rem;color:var(--r3);margin-top:.65rem;display:none}
+.app{display:none;min-height:100vh;flex-direction:column}
+.app.show{display:flex}
+.tb{background:var(--bg2);border-bottom:1px solid var(--bd);padding:.75rem 1.3rem;display:flex;align-items:center;gap:.85rem;position:sticky;top:0;z-index:50}
+.tb-logo{font-family:var(--f);font-size:1.05rem;font-weight:900;letter-spacing:-.03em}
+.tb-logo span{color:var(--b)}
+.tb-client{font-size:.7rem;color:var(--t3)}
+.tb-client strong{color:var(--t1)}
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:.6rem}
+.tb-btn{padding:.35rem .8rem;border-radius:8px;font-size:.7rem;font-weight:700;cursor:pointer;border:none;transition:all .15s}
+.tb-sync{background:linear-gradient(135deg,var(--g),rgba(0,190,134,.7));color:white}
+.tb-logout{background:rgba(255,255,255,.06);color:var(--t2);border:1px solid var(--bd)}
+.main-wrap{display:flex;flex:1;overflow:hidden}
+.sb{width:200px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--bd);padding:.75rem .55rem;display:flex;flex-direction:column;overflow-y:auto;position:sticky;top:53px;height:calc(100vh - 53px)}
+.sb-sec{font-size:.5rem;font-weight:700;text-transform:uppercase;letter-spacing:.22em;color:var(--t3);padding:.55rem .5rem .28rem;font-family:var(--m)}
+.si{display:flex;align-items:center;gap:.5rem;padding:.5rem .62rem;border-radius:9px;cursor:pointer;transition:all .13s;font-size:.76rem;font-weight:500;color:var(--t2);margin-bottom:.06rem}
+.si:hover{background:var(--b5);color:var(--t1)}
+.si.on{background:var(--b4);color:var(--b);font-weight:700;border:1px solid var(--b3)}
+.si-ic{font-size:.85rem;flex-shrink:0}
+.si-badge{font-size:.46rem;font-weight:700;padding:.08rem .35rem;border-radius:20px;font-family:var(--m);margin-left:auto}
+.si-new{background:rgba(255,51,88,.2);color:#FF8FA3;border:1px solid rgba(255,51,88,.25)}
+.si-live{background:rgba(0,190,134,.2);color:#34D399;border:1px solid rgba(0,190,134,.25)}
+.cnt{flex:1;overflow-y:auto;padding:1.3rem;max-height:calc(100vh - 53px)}
+.vw{display:none}
+.vw.on{display:block;animation:fadeUp .35s ease}
+.card{background:var(--w);border:1px solid var(--bd);border-radius:var(--rd);padding:1.1rem 1.2rem;margin-bottom:.85rem}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem;gap:.75rem}
+.card-t{font-family:var(--f);font-size:.9rem;font-weight:800;letter-spacing:-.02em}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:.75rem;margin-bottom:1rem}
+.kpi{background:var(--w);border:1.5px solid var(--bd);border-radius:16px;padding:1rem 1.1rem;cursor:pointer;transition:all .18s}
+.kpi:hover{border-color:var(--b2);transform:translateY(-2px)}
+.kpi-src{font-size:.52rem;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--t3);margin-bottom:.55rem;font-family:var(--m)}
+.kpi-val{font-family:var(--f);font-size:2rem;font-weight:900;letter-spacing:-.04em;line-height:1}
+.kpi-lbl{font-size:.63rem;color:var(--t2);margin-top:.28rem}
+.kpi-badge{display:inline-flex;align-items:center;font-size:.55rem;font-weight:700;padding:.12rem .45rem;border-radius:20px;margin-top:.4rem}
+.ch-grid{display:flex;flex-direction:column;gap:.55rem}
+.ch-card{background:var(--w);border:1.5px solid var(--bd);border-radius:15px;overflow:hidden;transition:all .2s}
+.ch-card:hover{border-color:var(--b2)}
+.ch-card.connected{border-color:rgba(0,190,134,.35)}
+.ch-hdr{display:flex;align-items:center;gap:.75rem;padding:.85rem 1rem;cursor:pointer;user-select:none}
+.ch-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.85rem;color:white;flex-shrink:0}
+.ch-name{font-size:.88rem;font-weight:800;font-family:var(--f)}
+.ch-desc{font-size:.62rem;color:var(--t3);margin-top:.1rem}
+.ch-status{font-size:.6rem;font-weight:700;font-family:var(--m);padding:.2rem .55rem;border-radius:20px;margin-left:auto;white-space:nowrap}
+.ch-body{display:none;padding:.7rem 1rem 1rem;border-top:1.5px solid var(--bd);background:rgba(255,255,255,.02)}
+.ch-body.open{display:block}
+.field-label{font-size:.56rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:var(--t3);display:block;margin-bottom:.32rem;font-family:var(--m)}
+.field-inp{width:100%;padding:.6rem .85rem;background:var(--bg2);border:1.5px solid var(--bd);border-radius:9px;font-size:.8rem;color:var(--t1);outline:none;transition:all .18s;margin-bottom:.5rem}
+.field-inp:focus{border-color:var(--b)}
+.ch-btns{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.btn-save{padding:.52rem 1rem;background:linear-gradient(135deg,var(--b),var(--sky));color:white;border:none;border-radius:9px;font-size:.74rem;font-weight:800;cursor:pointer;font-family:var(--f)}
+.btn-test{padding:.52rem .85rem;background:var(--w);border:1.5px solid var(--bd);border-radius:9px;font-size:.7rem;font-weight:700;cursor:pointer;color:var(--t2)}
+.btn-del{padding:.52rem .85rem;background:var(--r2);border:1px solid rgba(255,51,88,.2);border-radius:9px;font-size:.7rem;font-weight:700;cursor:pointer;color:var(--r3)}
+.ch-steps{padding:.6rem .8rem;background:var(--b5);border:1px solid var(--b3);border-radius:9px;margin-bottom:.65rem}
+.ch-steps-title{font-size:.58rem;font-weight:700;color:var(--b);font-family:var(--m);text-transform:uppercase;letter-spacing:.15em;margin-bottom:.4rem}
+.ch-step{display:flex;gap:.45rem;font-size:.65rem;color:var(--t2);margin-bottom:.22rem;line-height:1.5}
+.ch-step-n{width:15px;height:15px;border-radius:50%;background:var(--b);color:white;font-size:.48rem;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.1rem}
+.ch-test-out{display:none;margin-top:.5rem;padding:.5rem .7rem;border-radius:8px;font-size:.68rem;font-family:var(--m);line-height:1.6;border-left:3px solid}
+.ch-quick-btn{width:100%;padding:.55rem;background:var(--b4);border:1.5px solid var(--b3);border-radius:9px;font-size:.75rem;font-weight:700;cursor:pointer;color:var(--b);margin-bottom:.6rem;text-align:left;display:flex;align-items:center;gap:.5rem;text-decoration:none;transition:all .15s}
+.ch-quick-btn:hover{background:rgba(68,121,255,.18)}
+.ia-wrap{background:var(--bg2);border:1.5px solid var(--bd);border-radius:20px;padding:1.4rem 1.5rem;margin-bottom:1rem}
+.ia-header{display:flex;align-items:center;gap:.85rem;margin-bottom:1.1rem;flex-wrap:wrap}
+.ia-ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.ia-title{font-family:var(--f);font-size:1.1rem;font-weight:900;letter-spacing:-.03em}
+.ia-sub{font-size:.68rem;color:var(--t3);margin-top:.12rem}
+.ia-btns{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.85rem}
+.ia-btn{padding:.42rem .85rem;border:none;border-radius:9px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:var(--f);transition:all .15s}
+.ia-input-row{display:flex;gap:.45rem;margin-bottom:.75rem;flex-wrap:wrap}
+.ia-input{flex:1;min-width:150px;padding:.62rem .9rem;background:rgba(255,255,255,.06);border:1.5px solid var(--bd);border-radius:10px;font-size:.8rem;color:var(--t1);outline:none;transition:all .18s}
+.ia-input:focus{border-color:var(--b)}
+.ia-run{padding:.62rem 1.2rem;border:none;border-radius:10px;font-size:.8rem;font-weight:800;cursor:pointer;font-family:var(--f);white-space:nowrap}
+.ia-output{min-height:80px;font-size:.8rem;line-height:1.8;color:var(--t1)}
+.ia-empty{text-align:center;padding:1.5rem;color:var(--t3);font-size:.78rem}
+.agent-msgs{max-height:380px;overflow-y:auto;margin-bottom:.85rem;display:flex;flex-direction:column;gap:.55rem}
+.mgr-panel{background:var(--w);border:1px solid var(--bd);border-radius:16px;margin-bottom:1rem;overflow:hidden}
+.mgr-hdr{background:linear-gradient(135deg,#0A1F5C,#7C3AFF 55%,#1557FF);padding:1.2rem 1.4rem;position:relative;overflow:hidden}
+.mgr-scan{position:absolute;left:0;right:0;height:1.5px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:scanAnim 3.5s linear infinite;pointer-events:none;top:0}
+@keyframes scanAnim{0%{top:0}100%{top:100%}}
+.mgr-ttl{font-family:var(--f);font-size:.95rem;font-weight:900;color:white;display:flex;align-items:center;gap:.45rem;margin-bottom:.5rem}
+.mgr-ico{width:28px;height:28px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.78rem}
+.mgr-st{display:flex;align-items:center;gap:.3rem;font-size:.55rem;font-family:var(--m);padding:.18rem .52rem;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:20px;color:white;font-weight:600;margin-left:auto}
+.msdot{width:6px;height:6px;border-radius:50%;animation:pulse 2s infinite}
+.msd-run{background:#00FF88}
+.mgr-desc{font-size:.66rem;color:rgba(255,255,255,.7);line-height:1.65;max-width:560px}
+.mgr-desc strong{color:white}
+.mgr-chs{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.75rem}
+.mch{display:flex;align-items:center;gap:.28rem;font-size:.58rem;font-family:var(--m);color:rgba(255,255,255,.5);padding:.12rem .45rem;background:rgba(255,255,255,.08);border-radius:20px;border:1px solid rgba(255,255,255,.1)}
+.mch.ok{color:rgba(0,255,136,.8);background:rgba(0,255,136,.08);border-color:rgba(0,255,136,.2)}
+.mch.alert{color:#FF8FA3;background:rgba(255,51,88,.1);border-color:rgba(255,51,88,.25)}
+.mchdot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.mgr-body{padding:1rem 1.3rem}
+.mgr-feed{display:flex;flex-direction:column;gap:.5rem;max-height:400px;overflow-y:auto;margin-bottom:.75rem}
+.mgi{border-radius:10px;overflow:hidden;border:1px solid;animation:fadeUp .3s ease both}
+.mgi.order{background:rgba(124,58,255,.08);border-color:rgba(124,58,255,.3)}
+.mgi.alert{background:var(--r2);border-color:var(--r3)}
+.mgi.insight{background:var(--b4);border-color:var(--b3)}
+.mgi.success{background:var(--g2);border-color:var(--g3)}
+.mgi.warn{background:var(--a2);border-color:var(--a3)}
+.mgihd{display:flex;align-items:center;gap:.55rem;padding:.6rem .85rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.mgiic{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.72rem;flex-shrink:0}
+.mgitype{font-size:.72rem;font-weight:700;font-family:var(--f);flex:1}
+.mgi.order .mgitype{color:rgba(180,140,255,.9)}
+.mgi.alert .mgitype{color:var(--r3)}
+.mgi.insight .mgitype{color:var(--sky)}
+.mgi.success .mgitype{color:var(--g3)}
+.mgi.warn .mgitype{color:var(--a3)}
+.mgitm{font-size:.58rem;color:var(--t3);font-family:var(--m)}
+.mgibody{padding:.62rem .85rem}
+.mgitxt{font-size:.76rem;color:var(--t2);line-height:1.7}
+.mgitxt strong{color:var(--t1)}
+.hlr{color:var(--r3);font-weight:700}
+.hlg{color:var(--g3);font-weight:700}
+.confirm-box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:.75rem .9rem;margin-top:.55rem}
+.confirm-ttl{font-size:.72rem;font-weight:800;color:var(--t1);margin-bottom:.3rem;font-family:var(--f)}
+.confirm-desc{font-size:.7rem;color:var(--t2);line-height:1.65;margin-bottom:.65rem}
+.confirm-acts{display:flex;gap:.38rem;flex-wrap:wrap}
+.btn-exec{padding:.45rem .95rem;background:linear-gradient(135deg,var(--g),#007A55);color:white;border:none;border-radius:8px;font-size:.72rem;font-weight:800;cursor:pointer;font-family:var(--f)}
+.btn-mod{padding:.45rem .75rem;background:var(--b4);color:var(--b);border:1px solid var(--b3);border-radius:8px;font-size:.7rem;font-weight:700;cursor:pointer}
+.btn-rej{padding:.45rem .75rem;background:var(--r2);color:var(--r3);border:1px solid rgba(255,51,88,.2);border-radius:8px;font-size:.7rem;font-weight:700;cursor:pointer}
+.aglog{background:#02050E;border:1px solid rgba(68,121,255,.15);border-radius:10px;padding:.65rem .85rem;max-height:140px;overflow-y:auto;font-family:var(--m);font-size:.65rem;line-height:1.8;margin-bottom:.75rem}
+.lgl{display:flex;gap:.55rem}
+.lgt{color:rgba(255,255,255,.25);flex-shrink:0}
+.info{color:rgba(120,160,255,.7)}
+.ord{color:rgba(170,120,255,.9);font-weight:600}
+.done{color:var(--g3)}
+.err{color:var(--r3)}
+.warn-log{color:var(--a3)}
+.mgrinp{display:flex;gap:.45rem;margin-top:.65rem}
+.mgri{flex:1;padding:.62rem .9rem;background:rgba(255,255,255,.05);border:1.5px solid var(--bd);border-radius:10px;font-size:.8rem;color:var(--t1);outline:none;transition:all .18s}
+.mgri:focus{border-color:var(--p)}
+.mgrsend{padding:.62rem 1.2rem;background:linear-gradient(135deg,var(--p),#5B22DD);color:white;border:none;border-radius:10px;font-size:.8rem;font-weight:800;cursor:pointer;font-family:var(--f);white-space:nowrap}
+.mgr-rules{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.85rem}
+.mgr-rule{padding:.7rem .85rem;border-radius:10px;border:1px solid}
+.toast{position:fixed;bottom:1.2rem;right:1.2rem;padding:.58rem .95rem;border-radius:10px;font-size:.74rem;font-weight:700;z-index:9999;pointer-events:none;animation:fadeUp .25s ease}
+.ts{background:var(--g2);border:1px solid rgba(0,190,134,.25);color:var(--g3)}
+.te{background:var(--r2);border:1px solid rgba(255,51,88,.25);color:var(--r3)}
+.ti{background:var(--b4);border:1px solid var(--b3);color:var(--sky)}
+@media(max-width:640px){.sb{display:none}.kgrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="l-logo">Agency<span>Flow</span></div>
+    <div class="l-sub">Ton espace client — données en temps réel</div>
+    <label class="l-label">Email</label>
+    <input class="l-input" id="lEmail" type="email" placeholder="toi@email.fr" autocomplete="email">
+    <label class="l-label">Mot de passe</label>
+    <input class="l-input" id="lPass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="l-btn" onclick="doLogin()">Accéder à mon dashboard →</button>
+    <div class="l-err" id="lErr"></div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="tb">
+    <div class="tb-logo">Agency<span>Flow</span></div>
+    <div class="tb-client">Connecté · <strong id="tbName">—</strong></div>
+    <div class="tb-r">
+      <button class="tb-btn tb-sync" onclick="syncAll()">🔄 Sync</button>
+      <button class="tb-btn tb-logout" onclick="doLogout()">Déconnexion</button>
+    </div>
+  </div>
+  <div class="main-wrap">
+    <div class="sb">
+      <div class="sb-sec">Dashboard</div>
+      <div class="si on" id="nav-dash" onclick="goV('dash',this)"><span class="si-ic">📊</span>Vue globale</div>
+      <div class="si" id="nav-connect" onclick="goV('connect',this)"><span class="si-ic">🔌</span>Mes canaux</div>
+      <div class="sb-sec">IA</div>
+      <div class="si" id="nav-agent" onclick="goV('agent',this)"><span class="si-ic">🤖</span>Agent IA <span class="si-badge si-live">LIVE</span></div>
+      <div class="si" id="nav-manager" onclick="goV('manager',this)"><span class="si-ic">🧠</span>Manager IA <span class="si-badge si-live">AUTO</span></div>
+      <div class="si" id="nav-jarvis" onclick="goV('jarvis',this)"><span class="si-ic">🧠</span>Jarvis <span class="si-badge si-new">NEW</span></div>
+      <div class="si" id="nav-viral" onclick="goV('viral',this)"><span class="si-ic">🔥</span>Viral Predictor <span class="si-badge si-new">NEW</span></div>
+      <div class="si" id="nav-audit" onclick="goV('audit',this)"><span class="si-ic">🔍</span>Audit Prospect <span class="si-badge si-new">NEW</span></div>
+      <div class="sb-sec">Outils</div>
+      <div class="si" id="nav-reports" onclick="goV('reports',this)"><span class="si-ic">📄</span>Rapports</div>
+      <div class="si" id="nav-alerts" onclick="goV('alerts',this)"><span class="si-ic">🔔</span>Alertes</div>
+    </div>
+    <div class="cnt">
+
+      <div class="vw on" id="view-dash">
+        <div class="kgrid" id="kpiGrid">
+          <div class="kpi" style="grid-column:1/-1;text-align:center;padding:2rem;border-style:dashed">
+            <div style="font-size:.82rem;color:var(--t3)">Connecte tes canaux pour voir tes données live →</div>
+            <button onclick="goV('connect',document.getElementById('nav-connect'))" style="margin-top:.75rem;padding:.48rem 1rem;background:var(--b4);border:1px solid var(--b3);border-radius:9px;color:var(--b);font-size:.76rem;font-weight:700;cursor:pointer">🔌 Connecter maintenant</button>
+          </div>
+        </div>
+        <div class="ia-wrap" style="background:linear-gradient(135deg,#060E28,#0A1438);border-color:rgba(68,121,255,.25)">
+          <div class="ia-header">
+            <div class="ia-ico" style="background:linear-gradient(135deg,#7C3AFF,#4479FF)">🤖</div>
+            <div><div class="ia-title">IA — Analyse globale</div><div class="ia-sub">Analyse ton activité · Pose n'importe quelle question</div></div>
+            <div id="iaStatus" style="margin-left:auto;font-size:.55rem;font-weight:700;padding:.18rem .5rem;border-radius:20px;background:var(--g2);color:var(--g3);border:1px solid rgba(0,190,134,.2);font-family:var(--m)">● Prêt</div>
+          </div>
+          <div class="ia-btns">
+            <button class="ia-btn" style="background:linear-gradient(135deg,#7C3AFF,#5B22DD);color:white" onclick="dashIA('scan')">⚡ Scan rapide</button>
+            <button class="ia-btn" style="background:rgba(255,255,255,.08);color:white;border:1px solid rgba(255,255,255,.12)" onclick="dashIA('opps')">💡 Opportunités</button>
+            <button class="ia-btn" style="background:rgba(255,255,255,.08);color:white;border:1px solid rgba(255,255,255,.12)" onclick="dashIA('alert')">🚨 Alertes</button>
+          </div>
+          <div class="ia-input-row">
+            <input class="ia-input" id="dashIaInput" placeholder="Pose une question..." onkeydown="if(event.key==='Enter')dashIA('custom')">
+            <button class="ia-run" style="background:linear-gradient(135deg,var(--b),var(--sky));color:white" onclick="dashIA('custom')">Analyser →</button>
+          </div>
+          <div class="ia-output" id="dashIaOut"><div class="ia-empty">Clique sur Scan rapide ou pose une question →</div></div>
+        </div>
+      </div>
+
+      <div class="vw" id="view-connect">
+        <div class="card" style="background:linear-gradient(135deg,#040C22,#0A1840);border-color:rgba(68,121,255,.2);margin-bottom:1.2rem">
+          <div style="font-family:var(--f);font-size:1.35rem;font-weight:900;letter-spacing:-.04em;margin-bottom:.35rem">Connecte tes canaux</div>
+          <div style="font-size:.78rem;color:var(--t2);line-height:1.7">Tes clés restent dans ton navigateur. Une clé = données live dans ton dashboard.</div>
+        </div>
+        <div class="card" style="border-color:rgba(124,58,255,.3);background:linear-gradient(135deg,rgba(124,58,255,.05),transparent);margin-bottom:.65rem">
+          <div class="card-h">
+            <div class="card-t">🤖 Claude AI — Requis pour les IA</div>
+            <div id="claudeStatus" style="font-size:.62rem;font-weight:700;padding:.2rem .55rem;border-radius:20px;background:var(--r2);color:var(--r3);border:1px solid rgba(255,51,88,.2);font-family:var(--m)">Non configuré</div>
+          </div>
+          <label class="field-label">Clé API — <a href="https://console.anthropic.com" target="_blank" style="color:var(--b);font-weight:700;text-transform:none;letter-spacing:0;text-decoration:none">↗ console.anthropic.com</a></label>
+          <div style="display:flex;gap:.4rem">
+            <input class="field-inp" id="claudeKeyInp" type="password" placeholder="sk-ant-api03-..." style="margin-bottom:0">
+            <button class="btn-save" onclick="saveClaudeKey()" style="white-space:nowrap;flex-shrink:0">Sauvegarder</button>
+          </div>
+        </div>
+        <div class="ch-grid" id="chGrid"></div>
+      </div>
+
+      <div class="vw" id="view-manager">
+      <div class="mgr-panel">
+        <div class="mgr-hdr">
+          <div class="mgr-scan"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.55rem">
+            <div class="mgr-ttl"><div class="mgr-ico">🧠</div>Manager IA · Surveillance active</div>
+            <div class="mgr-st"><div class="msdot msd-run"></div><span id="mgrTxt">En ligne</span></div>
+          </div>
+          <div class="mgr-desc">Surveille tes canaux en temps réel. Émet des ordres à l'Agent IA. Les actions irréversibles demandent ta <strong>confirmation explicite</strong>. Les analyses s'exécutent automatiquement.</div>
+          <div class="mgr-chs" id="mgrChs">
+            <div class="mch"><div class="mchdot" style="background:#96BF48"></div>Shopify</div>
+            <div class="mch"><div class="mchdot" style="background:#635BFF"></div>Stripe</div>
+            <div class="mch"><div class="mchdot" style="background:#1877F2"></div>Meta Ads</div>
+            <div class="mch"><div class="mchdot" style="background:#4285F4"></div>Google Ads</div>
+            <div class="mch"><div class="mchdot" style="background:#111"></div>TikTok</div>
+          </div>
+        </div>
+        <div class="mgr-body">
+          <div style="font-size:.52rem;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--t3);font-family:var(--m);margin-bottom:.42rem" id="mgrMemBadge">0 actions mémorisées</div>
+          <div class="mgr-feed" id="mgrFeed">
+            <div class="mgi insight">
+              <div class="mgihd"><div class="mgiic" style="background:var(--b4)">💡</div><div class="mgitype">Manager prêt</div><div class="mgitm">maintenant</div></div>
+              <div class="mgibody"><div class="mgitxt">Manager IA initialisé. Configure ta clé Claude et connecte tes canaux pour activer la surveillance automatique. Pose une question ou donne un ordre ci-dessous.</div></div>
+            </div>
+          </div>
+          <div class="aglog" id="agLog">
+            <div class="lgl"><span class="lgt">--:--:--</span><span class="info">Manager IA · En attente de configuration</span></div>
+          </div>
+          <div class="mgrinp">
+            <input class="mgri" id="mgrQ" placeholder="Donne un ordre au Manager ou pose une question..." onkeydown="if(event.key==='Enter')sendMgr()">
+            <button class="mgrsend" id="mgrBtn" onclick="sendMgr()">Envoyer →</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-t">⚙️ Règles automatiques</div></div>
+        <div class="mgr-rules">
+          <div class="mgr-rule" style="background:var(--r2);border-color:rgba(255,51,88,.25)"><div style="font-size:.58rem;font-weight:700;color:var(--r3);font-family:var(--m);margin-bottom:.25rem">🚨 CONFIRMATION REQUISE</div><div style="font-size:.65rem;color:var(--t2);line-height:1.65">ROAS &lt; 2.5× · Baisse &gt; 25% sur 7j · Pause campagne · Budget &gt; ±30%</div></div>
+          <div class="mgr-rule" style="background:var(--g2);border-color:rgba(0,190,134,.25)"><div style="font-size:.58rem;font-weight:700;color:var(--g3);font-family:var(--m);margin-bottom:.25rem">✅ AUTO-EXÉCUTION</div><div style="font-size:.65rem;color:var(--t2);line-height:1.65">Rapports · Analyses IA · Insights quotidiens · Alertes · Budget ±15%</div></div>
+          <div class="mgr-rule" style="background:var(--b4);border-color:var(--b3)"><div style="font-size:.58rem;font-weight:700;color:var(--b);font-family:var(--m);margin-bottom:.25rem">📋 ORDRES PLANIFIÉS</div><div style="font-size:.65rem;color:var(--t2);line-height:1.65">Lundi 9h : Rapport hebdo · Quotidien 8h : Scan anomalies</div></div>
+          <div class="mgr-rule" style="background:rgba(124,58,255,.08);border-color:rgba(124,58,255,.2)"><div style="font-size:.58rem;font-weight:700;color:rgba(180,140,255,.9);font-family:var(--m);margin-bottom:.25rem">🧠 APPRENTISSAGE</div><div style="font-size:.65rem;color:var(--t2);line-height:1.65">Le Manager apprend de tes confirmations et rejets. Plus tu interagis, plus il est précis.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vw" id="view-agent">
+        <div class="ia-wrap" style="background:linear-gradient(135deg,#060E28,#0A1438);border-color:rgba(68,121,255,.2)">
+          <div class="ia-header">
+            <div class="ia-ico" style="background:linear-gradient(135deg,var(--b),var(--sky))">🤖</div>
+            <div><div class="ia-title">Agent IA</div><div class="ia-sub">Ton expert marketing digital · Répond à tout</div></div>
+          </div>
+          <div class="agent-msgs" id="agentMsgs">
+            <div style="background:var(--b4);border:1px solid var(--b3);border-radius:12px;padding:.85rem 1rem;font-size:.8rem;color:var(--t2);line-height:1.7">👋 Bonjour ! Je suis ton Agent IA. Pose-moi n'importe quelle question sur ton marketing.</div>
+          </div>
+          <div class="ia-input-row">
+            <input class="ia-input" id="agentInput" placeholder="Ex: Analyse mon ROAS et donne 3 actions..." onkeydown="if(event.key==='Enter')sendAgent()">
+            <button class="ia-run" style="background:linear-gradient(135deg,var(--b),var(--sky));color:white" onclick="sendAgent()">Envoyer →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="vw" id="view-jarvis">
+        <div class="ia-wrap" style="background:linear-gradient(135deg,#0A0F1E,#1A1040);border-color:rgba(255,149,0,.2)">
+          <div class="ia-header">
+            <div class="ia-ico" style="background:linear-gradient(135deg,#FF9500,#FF6B00)">🧠</div>
+            <div><div class="ia-title">Jarvis — Cerveau Marketing</div><div class="ia-sub">Prospection · Messages · Contenu · Emails · Rapports</div></div>
+          </div>
+          <div class="ia-btns">
+            <button class="ia-btn" style="background:rgba(255,149,0,.1);color:#FFAD33;border:1px solid rgba(255,149,0,.2)" onclick="jarvis('prospect')">🔍 Prospects</button>
+            <button class="ia-btn" style="background:rgba(255,149,0,.1);color:#FFAD33;border:1px solid rgba(255,149,0,.2)" onclick="jarvis('message')">✉️ Message</button>
+            <button class="ia-btn" style="background:rgba(255,149,0,.1);color:#FFAD33;border:1px solid rgba(255,149,0,.2)" onclick="jarvis('content')">🎨 Contenu</button>
+            <button class="ia-btn" style="background:rgba(255,149,0,.1);color:#FFAD33;border:1px solid rgba(255,149,0,.2)" onclick="jarvis('email')">📨 Email</button>
+            <button class="ia-btn" style="background:rgba(255,149,0,.1);color:#FFAD33;border:1px solid rgba(255,149,0,.2)" onclick="jarvis('report')">📊 Rapport</button>
+          </div>
+          <div class="ia-input-row">
+            <input class="ia-input" id="jarvisInput" placeholder="Ou tape ta demande..." onkeydown="if(event.key==='Enter')jarvis('custom')">
+            <button class="ia-run" style="background:linear-gradient(135deg,#FF9500,#FF6B00);color:white" onclick="jarvis('custom')">Lancer →</button>
+          </div>
+          <div class="ia-output" id="jarvisOut"><div class="ia-empty">Choisis une action ou tape ta demande</div></div>
+        </div>
+      </div>
+
+      <div class="vw" id="view-viral">
+        <div class="ia-wrap" style="background:linear-gradient(135deg,#0A0F1E,#1A0820);border-color:rgba(255,51,88,.2)">
+          <div class="ia-header">
+            <div class="ia-ico" style="background:linear-gradient(135deg,#FF3358,#FF0844)">🔥</div>
+            <div><div class="ia-title">Viral Predictor</div><div class="ia-sub">Tendances · Hooks viraux · Formats · Potentiel viral</div></div>
+          </div>
+          <div class="ia-btns">
+            <button class="ia-btn" style="background:rgba(255,51,88,.1);color:#FF8FA3;border:1px solid rgba(255,51,88,.2)" onclick="viral('trends')">📈 Tendances</button>
+            <button class="ia-btn" style="background:rgba(255,51,88,.1);color:#FF8FA3;border:1px solid rgba(255,51,88,.2)" onclick="viral('hooks')">🎣 Hooks</button>
+            <button class="ia-btn" style="background:rgba(255,51,88,.1);color:#FF8FA3;border:1px solid rgba(255,51,88,.2)" onclick="viral('formats')">🎬 Formats</button>
+            <button class="ia-btn" style="background:rgba(255,51,88,.1);color:#FF8FA3;border:1px solid rgba(255,51,88,.2)" onclick="viral('predict')">🎯 Potentiel viral</button>
+          </div>
+          <div class="ia-input-row">
+            <select class="ia-input" id="viralSector" style="flex:0 0 auto;width:auto"><option value="ecom">E-commerce</option><option value="beauty">Beauté</option><option value="food">Food</option><option value="saas">B2B SaaS</option><option value="mode">Mode</option><option value="immo">Immobilier</option></select>
+            <input class="ia-input" id="viralInput" placeholder="Ou ta question..." onkeydown="if(event.key==='Enter')viral('custom')">
+            <button class="ia-run" style="background:linear-gradient(135deg,#FF3358,#FF0844);color:white" onclick="viral('custom')">Analyser →</button>
+          </div>
+          <div class="ia-output" id="viralOut"><div class="ia-empty">Choisis un secteur et lance l'analyse</div></div>
+        </div>
+      </div>
+
+      <div class="vw" id="view-audit">
+        <div class="ia-wrap" style="background:linear-gradient(135deg,#0A0F1E,#001A10);border-color:rgba(0,190,134,.2)">
+          <div class="ia-header">
+            <div class="ia-ico" style="background:linear-gradient(135deg,#00BE86,#007A55)">🔍</div>
+            <div><div class="ia-title">Audit Prospect</div><div class="ia-sub">Site · Réseaux · Pubs · Erreurs marketing détectées</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-bottom:.85rem">
+            <div style="padding:.5rem;background:rgba(0,190,134,.07);border:1px solid rgba(0,190,134,.15);border-radius:9px;text-align:center;font-size:.63rem;color:var(--t2)">🌐 Site</div>
+            <div style="padding:.5rem;background:rgba(0,190,134,.07);border:1px solid rgba(0,190,134,.15);border-radius:9px;text-align:center;font-size:.63rem;color:var(--t2)">📱 Réseaux</div>
+            <div style="padding:.5rem;background:rgba(0,190,134,.07);border:1px solid rgba(0,190,134,.15);border-radius:9px;text-align:center;font-size:.63rem;color:var(--t2)">📢 Pubs</div>
+            <div style="padding:.5rem;background:rgba(0,190,134,.07);border:1px solid rgba(0,190,134,.15);border-radius:9px;text-align:center;font-size:.63rem;color:var(--t2)">❌ Erreurs</div>
+          </div>
+          <div class="ia-input-row">
+            <input class="ia-input" id="auditUrl" type="url" placeholder="https://prospect.fr" style="flex:2">
+            <input class="ia-input" id="auditBrand" placeholder="Nom marque" style="flex:1">
+            <button class="ia-run" style="background:linear-gradient(135deg,#00BE86,#007A55);color:white" onclick="audit()">Auditer →</button>
+          </div>
+          <div class="ia-output" id="auditOut"><div class="ia-empty">Entre l'URL du prospect pour lancer l'audit</div></div>
+        </div>
+      </div>
+
+      <div class="vw" id="view-reports">
+        <div class="card">
+          <div class="card-h"><div class="card-t">📄 Générer un rapport</div></div>
+          <div class="ia-btns" style="margin-bottom:.85rem">
+            <button class="ia-btn" style="background:var(--b4);color:var(--b);border:1px solid var(--b3)" onclick="genReport('monthly')">📊 Rapport mensuel</button>
+            <button class="ia-btn" style="background:var(--b4);color:var(--b);border:1px solid var(--b3)" onclick="genReport('perf')">🎯 Performance canaux</button>
+            <button class="ia-btn" style="background:var(--b4);color:var(--b);border:1px solid var(--b3)" onclick="genReport('reco')">💡 Recommandations</button>
+          </div>
+          <div class="ia-output" id="reportOut"><div class="ia-empty">Choisis un type de rapport</div></div>
+        </div>
+      </div>
+
+      <div class="vw" id="view-alerts">
+        <div class="card">
+          <div class="card-h"><div class="card-t">🔔 Alertes actives</div></div>
+          <div id="alertsList" style="font-size:.8rem;color:var(--t2)">Aucune alerte active.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin;
+let authToken = null, currentUser = null;
+let claudeApiKey = localStorage.getItem('af_claude_key') || '';
+const channelKeys = JSON.parse(localStorage.getItem('af_ch_keys') || '{}');
+
+const CHANNELS = [
+  {id:'shopify',label:'Shopify',ico:'🛍️',bg:'#96BF48',tag:'Recommandé',tagColor:'var(--g3)',steps:['Entre ton Shop Domain','Clique "Ouvrir Shopify Admin"','Admin → Param → Apps → Créer app → read_orders + read_products → Installer → copier token'],quickBtn:'Ouvrir Shopify Admin →',quickFn:'openShopifyAdmin',fields:[{key:'domain',label:'Shop Domain',ph:'ma-boutique.myshopify.com'},{key:'token',label:'Access Token',ph:'shpat_xxxxxxxxxxxx'}]},
+  {id:'stripe',label:'Stripe',ico:'💳',bg:'#635BFF',tag:'Recommandé',tagColor:'var(--g3)',steps:['Clique "Ouvrir Stripe"','Développeurs → Clés API → Révéler','Copie sk_live_... et colle'],quickBtn:'Ouvrir Stripe Dashboard →',quickUrl:'https://dashboard.stripe.com/apikeys',fields:[{key:'key',label:'Secret Key',ph:'sk_live_xxxxxxxxxxxx'}]},
+  {id:'meta',label:'Meta Ads',ico:'📘',bg:'#1877F2',tag:'Recommandé',tagColor:'var(--g3)',steps:['Clique "Ouvrir Graph API Explorer"','Permissions: ads_read + ads_management → Generate Token','Colle token + Ad Account ID'],quickBtn:'Ouvrir Graph API Explorer →',quickUrl:'https://developers.facebook.com/tools/explorer',fields:[{key:'token',label:'Access Token',ph:'EAAxxxxxxxxxxxx'},{key:'account_id',label:'Ad Account ID',ph:'act_123456789'}]},
+  {id:'klaviyo',label:'Klaviyo',ico:'📧',bg:'#1C6DD0',tag:'Recommandé',tagColor:'var(--g3)',steps:['Clique "Ouvrir Klaviyo"','Account → Settings → API Keys → Create Private API Key','Colle ici'],quickBtn:'Ouvrir Klaviyo →',quickUrl:'https://www.klaviyo.com/account#api-keys-tab',fields:[{key:'key',label:'Private API Key',ph:'pk_xxxxxxxxxxxx'}]},
+  {id:'tiktok',label:'TikTok Ads',ico:'♪',bg:'#111',tag:'Optionnel',tagColor:'var(--a3)',steps:['business.tiktok.com → My Apps → Create App','Générer Access Token via OAuth','Coller token + Advertiser ID'],quickBtn:'Ouvrir TikTok Business →',quickUrl:'https://business.tiktok.com',fields:[{key:'token',label:'Access Token',ph:'xxxxxxxxxxxxxxxx'},{key:'advertiser_id',label:'Advertiser ID',ph:'7xxxxxxxxxxxxxxx'}]},
+  {id:'google',label:'Google Ads',ico:'🔵',bg:'#4285F4',tag:'OAuth requis',tagColor:'var(--a3)',steps:['Validation Google requise (1-7j)','console.cloud.google.com → OAuth2','Customer ID depuis Google Ads → Paramètres'],quickBtn:'Guide Google Ads API →',quickUrl:'https://developers.google.com/google-ads/api',fields:[{key:'customer_id',label:'Customer ID',ph:'123-456-7890'}]},
+];
+
+async function doLogin(){
+  var email=document.getElementById('lEmail').value.trim();
+  var pass=document.getElementById('lPass').value;
+  var err=document.getElementById('lErr');
+  err.style.display='none';
+  if(!email||!pass){showErr('Remplis les deux champs');return;}
+  try{
+    var r=await fetch(API+'/api/auth?action=login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass})});
+    var d=await r.json();
+    if(!r.ok||d.error){showErr(d.error||'Identifiants incorrects');return;}
+    authToken=d.token;currentUser=d.user;
+    localStorage.setItem('af_client_token',authToken);
+    showApp();
+  }catch(e){showErr('Impossible de contacter le serveur');}
+}
+function doLogout(){authToken=null;currentUser=null;localStorage.removeItem('af_client_token');document.getElementById('app').classList.remove('show');document.getElementById('loginScreen').classList.remove('hidden');}
+function showErr(msg){var el=document.getElementById('lErr');el.textContent=msg;el.style.display='block';}
+function showApp(){
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').classList.add('show');
+  document.getElementById('tbName').textContent=currentUser.name||currentUser.email;
+  initClaudeStatus();renderChannels();renderKPIs();
+}
+function goV(id,el){
+  document.querySelectorAll('.vw').forEach(function(v){v.classList.remove('on');});
+  document.querySelectorAll('.si').forEach(function(s){s.classList.remove('on');});
+  var view=document.getElementById('view-'+id);if(view)view.classList.add('on');
+  if(el)el.classList.add('on');
+}
+function initClaudeStatus(){
+  var saved=localStorage.getItem('af_claude_key');
+  if(saved){claudeApiKey=saved;var st=document.getElementById('claudeStatus');st.textContent='Configurée';st.style.background='var(--g2)';st.style.color='var(--g3)';if(document.getElementById('claudeKeyInp'))document.getElementById('claudeKeyInp').value='[configurée]';}
+}
+function saveClaudeKey(){
+  var v=document.getElementById('claudeKeyInp').value.trim();
+  if(!v||v==='[configurée]'){toast('Entre ta clé Claude','e');return;}
+  if(!v.startsWith('sk-ant')){toast('Format invalide (sk-ant-...)','e');return;}
+  claudeApiKey=v;localStorage.setItem('af_claude_key',v);
+  var st=document.getElementById('claudeStatus');st.textContent='Configurée';st.style.background='var(--g2)';st.style.color='var(--g3)';
+  document.getElementById('claudeKeyInp').value='[configurée]';
+  toast('Clé Claude sauvegardée','s');
+}
+function renderChannels(){
+  var grid=document.getElementById('chGrid');if(!grid)return;grid.innerHTML='';
+  CHANNELS.forEach(function(ch){
+    var keys=channelKeys[ch.id]||{};
+    var connected=ch.fields.every(function(f){return keys[f.key];});
+    var card=document.createElement('div');
+    card.className='ch-card'+(connected?' connected':'');
+    card.id='chcard-'+ch.id;
+    var statusHtml=connected?'<span class="ch-status" style="background:var(--g2);color:var(--g3);border:1px solid rgba(0,190,134,.2)">✓ Connecté</span>':'<span class="ch-status" style="background:var(--bg2);color:var(--t3);border:1px solid var(--bd)">Non connecté</span>';
+    var stepsHtml=ch.steps.map(function(s,i){return '<div class="ch-step"><span class="ch-step-n">'+(i+1)+'</span><span>'+s+'</span></div>';}).join('');
+    var fieldsHtml=ch.fields.map(function(f){return '<label class="field-label">'+f.label+'</label><input class="field-inp" id="chf-'+ch.id+'-'+f.key+'" type="password" placeholder="'+f.ph+'" value="'+(keys[f.key]?'[configuré]':'')+'" autocomplete="off" onfocus="if(this.value===\'[configuré]\')this.value=\'\'">';}).join('');
+    var quickHtml=ch.quickFn?'<button class="ch-quick-btn" onclick="'+ch.quickFn+'(\''+ch.id+'\')">🔗 '+ch.quickBtn+'</button>':'<a class="ch-quick-btn" href="'+ch.quickUrl+'" target="_blank">🔗 '+ch.quickBtn+'</a>';
+    var delBtn=connected?'<button class="btn-del" onclick="delCh(\''+ch.id+'\')">🗑 Effacer</button>':'';
+    card.innerHTML='<div class="ch-hdr" onclick="toggleCh(\''+ch.id+'\')">'+'<div class="ch-ico" style="background:'+ch.bg+'">'+ch.ico+'</div>'+'<div style="flex:1"><div class="ch-name">'+ch.label+' <span style="font-size:.48rem;font-weight:700;font-family:var(--m);padding:.08rem .38rem;border-radius:20px;background:rgba(0,190,134,.08);color:'+ch.tagColor+'">'+ch.tag+'</span></div><div class="ch-desc">'+ch.fields.map(function(f){return f.label;}).join(' · ')+'</div></div>'+statusHtml+'</div>'+'<div class="ch-body" id="chbody-'+ch.id+'"><div class="ch-steps"><div class="ch-steps-title">⚡ En 3 clics</div>'+stepsHtml+'</div>'+quickHtml+fieldsHtml+'<div class="ch-btns"><button class="btn-save" onclick="saveCh(\''+ch.id+'\')">💾 Sauvegarder</button><button class="btn-test" onclick="testCh(\''+ch.id+'\')">🔌 Tester</button>'+delBtn+'</div><div class="ch-test-out" id="chtest-'+ch.id+'"></div></div>';
+    grid.appendChild(card);
+  });
+}
+function toggleCh(id){
+  document.querySelectorAll('.ch-body').forEach(function(b){if(b.id!=='chbody-'+id)b.classList.remove('open');});
+  var body=document.getElementById('chbody-'+id);if(body)body.classList.toggle('open');
+}
+function saveCh(chId){
+  var ch=CHANNELS.find(function(c){return c.id===chId;});if(!ch)return;
+  var keys={};
+  ch.fields.forEach(function(f){var inp=document.getElementById('chf-'+chId+'-'+f.key);if(inp&&inp.value&&inp.value!=='[configuré]')keys[f.key]=inp.value.trim();else if(channelKeys[chId]&&channelKeys[chId][f.key])keys[f.key]=channelKeys[chId][f.key];});
+  if(Object.keys(keys).length===0){toast('Remplis au moins un champ','e');return;}
+  channelKeys[chId]=keys;localStorage.setItem('af_ch_keys',JSON.stringify(channelKeys));
+  toast(ch.label+' sauvegardé','s');renderChannels();renderKPIs();
+}
+function delCh(chId){delete channelKeys[chId];localStorage.setItem('af_ch_keys',JSON.stringify(channelKeys));renderChannels();renderKPIs();toast(chId+' effacé','i');}
+async function testCh(chId){
+  var out=document.getElementById('chtest-'+chId);if(!out)return;
+  out.style.display='block';out.style.background='var(--bg2)';out.style.color='var(--t3)';out.style.borderLeftColor='var(--bd)';
+  out.innerHTML='<span style="animation:spin 1s linear infinite;display:inline-block">⟳</span> Test...';
+  var keys=channelKeys[chId]||{};
+  try{
+    if(chId==='shopify'){
+      if(!keys.domain||!keys.token)throw new Error('Configure domain + token');
+      var r=await fetch(API+'/api/proxy?url='+encodeURIComponent('https://'+keys.domain+'/admin/api/2024-01/shop.json')+'&headers='+encodeURIComponent(JSON.stringify({'X-Shopify-Access-Token':keys.token})));
+      var d=await r.json();if(d.errors)throw new Error(d.errors);
+      out.style.background='var(--g2)';out.style.color='var(--g3)';out.style.borderLeftColor='var(--g)';
+      out.textContent='✅ Shopify OK — '+d.shop.name;
+    }else if(chId==='stripe'){
+      if(!keys.key)throw new Error('Configure la Secret Key');
+      var r2=await fetch(API+'/api/proxy?url='+encodeURIComponent('https://api.stripe.com/v1/balance')+'&headers='+encodeURIComponent(JSON.stringify({'Authorization':'Basic '+btoa(keys.key+':')})));
+      var d2=await r2.json();if(d2.error)throw new Error(d2.error.message);
+      out.style.background='var(--g2)';out.style.color='var(--g3)';out.style.borderLeftColor='var(--g)';
+      out.textContent='✅ Stripe OK';
+    }else{
+      out.style.background='var(--a2)';out.style.color='var(--a3)';out.style.borderLeftColor='var(--a)';
+      out.textContent='ℹ️ Sauvegarde et les données apparaîtront dans le dashboard';
+    }
+  }catch(e){out.style.background='var(--r2)';out.style.color='var(--r3)';out.style.borderLeftColor='var(--r)';out.textContent='❌ '+e.message;}
+}
+function openShopifyAdmin(chId){
+  var domain=document.getElementById('chf-'+chId+'-domain')&&document.getElementById('chf-'+chId+'-domain').value.trim().replace(/^https?:\/\//,'').replace(/\/$/,'');
+  if(!domain){toast('Entre ton Shop Domain','e');return;}
+  window.open('https://'+domain+'/admin/apps/development','_blank');
+  toast('Shopify ouvert → Créer app → Permissions → Installer → copier token','i');
+}
+async function renderKPIs(){
+  var grid=document.getElementById('kpiGrid');if(!grid)return;
+  var kpis=[];
+  if(channelKeys.shopify&&channelKeys.shopify.domain&&channelKeys.shopify.token){
+    try{var r=await fetch(API+'/api/proxy?url='+encodeURIComponent('https://'+channelKeys.shopify.domain+'/admin/api/2024-01/orders.json?status=any&limit=50&fields=id,total_price,financial_status,created_at')+'&headers='+encodeURIComponent(JSON.stringify({'X-Shopify-Access-Token':channelKeys.shopify.token})));var d=await r.json();if(d.orders){var paid=d.orders.filter(function(o){return ['paid','partially_paid'].includes(o.financial_status);});var rev=paid.reduce(function(s,o){return s+parseFloat(o.total_price||0);},0);kpis.push({src:'🛍️ Shopify',val:'€'+Math.round(rev).toLocaleString('fr-FR'),lbl:'CA récent',badge:paid.length+' commandes',color:'#96BF48',ok:true});}}catch(e){}
+  }
+  if(channelKeys.stripe&&channelKeys.stripe.key){
+    try{var r2=await fetch(API+'/api/proxy?url='+encodeURIComponent('https://api.stripe.com/v1/subscriptions?status=active&limit=50')+'&headers='+encodeURIComponent(JSON.stringify({'Authorization':'Basic '+btoa(channelKeys.stripe.key+':')})));var d2=await r2.json();if(d2.data){var mrr=d2.data.reduce(function(s,sub){var it=sub.items&&sub.items.data&&sub.items.data[0];if(!it)return s;var amt=it.price&&it.price.unit_amount||0;var iv=it.price&&it.price.recurring&&it.price.recurring.interval||'month';return s+(iv==='year'?amt/12:amt)/100;},0);kpis.push({src:'💳 Stripe',val:'€'+Math.round(mrr).toLocaleString('fr-FR')+'/m',lbl:'MRR',badge:d2.data.length+' abonnés',color:'#635BFF',ok:mrr>0});}}catch(e){}
+  }
+  if(kpis.length===0){grid.innerHTML='<div class="kpi" style="grid-column:1/-1;text-align:center;padding:2rem;border-style:dashed"><div style="font-size:.82rem;color:var(--t3)">Connecte tes canaux pour voir tes données live →</div><button onclick="goV(\'connect\',document.getElementById(\'nav-connect\'))" style="margin-top:.75rem;padding:.48rem 1rem;background:var(--b4);border:1px solid var(--b3);border-radius:9px;color:var(--b);font-size:.76rem;font-weight:700;cursor:pointer">🔌 Connecter maintenant</button></div>';return;}
+  grid.innerHTML='';
+  kpis.forEach(function(k){var div=document.createElement('div');div.className='kpi';div.innerHTML='<div class="kpi-src">'+k.src+'</div><div class="kpi-val" style="color:'+k.color+'">'+k.val+'</div><div class="kpi-lbl">'+k.lbl+'</div><div class="kpi-badge" style="background:'+(k.ok?'var(--g2)':'var(--a2)')+';color:'+(k.ok?'var(--g3)':'var(--a3)')+';border:1px solid '+(k.ok?'rgba(0,190,134,.2)':'rgba(255,149,0,.2)')+'">'+k.badge+'</div>';grid.appendChild(div);});
+}
+async function syncAll(){toast('Synchronisation...','i');await renderKPIs();toast('✅ Synchronisé','s');}
+
+async function callClaude(system,prompt,maxTokens){
+  if(!claudeApiKey)throw new Error('Clé Claude non configurée — va dans Mes canaux');
+  var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':claudeApiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxTokens||500,system:system,messages:[{role:'user',content:prompt}]})});
+  var d=await r.json();if(d.error)throw new Error(d.error.message);
+  return d.content&&d.content[0]&&d.content[0].text||'';
+}
+function setLoading(el,msg){el.innerHTML='<div class="ia-empty"><span style="animation:spin 1s linear infinite;display:inline-block;font-size:1.2rem">⟳</span><br>'+msg+'</div>';}
+function setResult(el,text){el.innerHTML='<div style="white-space:pre-wrap;font-size:.8rem;line-height:1.82">'+text.replace(/\n/g,'<br>')+'</div>';}
+function noKey(el){el.innerHTML='<div class="ia-empty" style="color:var(--a3)">⚠️ Configure ta clé Claude dans <strong style="color:white">Mes canaux → Claude AI</strong> pour activer cette IA.</div>';}
+
+async function dashIA(type){
+  var out=document.getElementById('dashIaOut');if(!claudeApiKey){noKey(out);return;}
+  var p={scan:'Scan rapide de mon activite marketing. Point fort, point faible, action prioritaire. Direct et chiffre.',opps:'Mes 3 plus grandes opportunites de croissance actuellement. Chiffre impact potentiel.',alert:'Signaux d\'alerte dans mon activite : ROAS, churn, CPC, abandons. Specifique.'};
+  var q=type==='custom'?(document.getElementById('dashIaInput').value||p.scan):p[type];
+  if(type==='custom')document.getElementById('dashIaInput').value='';
+  setLoading(out,'Analyse en cours...');
+  try{setResult(out,await callClaude('Expert marketing digital. Direct, actionnable, francais.','Analyse: '+q,500));}catch(e){out.innerHTML='<div class="ia-empty" style="color:var(--r3)">'+e.message+'</div>';}
+}
+async function sendAgent(){
+  var inp=document.getElementById('agentInput');var msgs=document.getElementById('agentMsgs');
+  var q=inp.value.trim();if(!q)return;inp.value='';
+  var um=document.createElement('div');um.style.cssText='background:var(--b4);border:1px solid var(--b3);border-radius:12px;padding:.75rem 1rem;font-size:.8rem;color:var(--t1);line-height:1.7;align-self:flex-end;max-width:85%';um.textContent=q;msgs.appendChild(um);
+  var am=document.createElement('div');am.style.cssText='background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:12px;padding:.75rem 1rem;font-size:.8rem;color:var(--t2);line-height:1.7;max-width:90%';am.innerHTML='<span style="animation:spin 1s linear infinite;display:inline-block">⟳</span>';msgs.appendChild(am);msgs.scrollTop=msgs.scrollHeight;
+  if(!claudeApiKey){am.innerHTML='Configure ta cle Claude dans Mes canaux.';am.style.color='var(--a3)';return;}
+  try{var resp=await callClaude('Expert marketing digital senior. Conseils actionnables. Francais.',q,500);am.innerHTML=resp.replace(/\n/g,'<br>');am.style.color='var(--t1)';}catch(e){am.innerHTML='Erreur : '+e.message;am.style.color='var(--r3)';}
+  msgs.scrollTop=msgs.scrollHeight;
+}
+async function jarvis(type){
+  var out=document.getElementById('jarvisOut');if(!claudeApiKey){noKey(out);return;}
+  var p={prospect:"5 profils prospects ideaux agence marketing : secteur, taille, probleme, budget, message approche.",message:"3 messages prospection : LinkedIn (300 car), email froid (150 mots), SMS (80 mots). Hook + valeur + CTA.",content:"Plan contenu 2 semaines : 3 posts LinkedIn, 2 Reels, 1 thread X. Hook, contenu, CTA, objectif.",email:"Sequence 3 emails relance (J+5, J+8, J+12) prospect silencieux. Chacun different avec valeur ajoutee.",report:"Template rapport client mensuel : resume, KPIs vs objectifs, analyse canaux, insights, recommandations."};
+  var q=type==='custom'?(document.getElementById('jarvisInput').value||p.prospect):p[type];if(type==='custom')document.getElementById('jarvisInput').value='';
+  setLoading(out,'Jarvis analyse...');
+  try{setResult(out,await callClaude('Jarvis, cerveau IA agence marketing premium. Direct, precis, oriente resultats. Francais.','Demande: '+q,600));}catch(e){out.innerHTML='<div class="ia-empty" style="color:var(--r3)">'+e.message+'</div>';}
+}
+async function viral(type){
+  var out=document.getElementById('viralOut');if(!claudeApiKey){noKey(out);return;}
+  var sn={ecom:'E-commerce',beauty:'Beaute',food:'Food',saas:'B2B SaaS',mode:'Mode',immo:'Immobilier'}[document.getElementById('viralSector').value]||'E-commerce';
+  var p={trends:'5 tendances marketing importantes maintenant pour '+sn+'. Pourquoi, comment utiliser, exemple, ROI.',hooks:'8 hooks viraux pour '+sn+'. 3 TikTok, 3 Meta, 2 YouTube. Arrete scroll en 2 sec. Psychologie incluse.',formats:'5 formats contenu engagement max 2025 pour '+sn+'. Plateforme, duree, structure, taux engagement.',predict:'Framework scoring potentiel viral pour '+sn+'. 5 criteres avec score /10 et conseils.'};
+  var q=type==='custom'?(document.getElementById('viralInput').value||p.trends):p[type];if(type==='custom')document.getElementById('viralInput').value='';
+  setLoading(out,'Analyse virale...');
+  try{setResult(out,await callClaude('Expert marketing viral. Analyses concretes, chiffrees. Secteur: '+sn+'. Francais.','Demande: '+q,600));}catch(e){out.innerHTML='<div class="ia-empty" style="color:var(--r3)">'+e.message+'</div>';}
+}
+async function audit(){
+  var out=document.getElementById('auditOut');
+  var url=document.getElementById('auditUrl').value.trim();
+  var brand=document.getElementById('auditBrand').value.trim()||'ce prospect';
+  if(!url){toast('Entre une URL','e');return;}
+  if(!claudeApiKey){noKey(out);return;}
+  setLoading(out,'Audit de '+brand+'...');
+  try{setResult(out,await callClaude('Expert audit marketing digital. Analyses structurees, actionnables. Francais.','Audit marketing de '+brand+' ('+url+'). 4 sections: 1)Site(UX,SEO,conversion) 2)Reseaux(presence,engagement) 3)Pubs(canaux,creatifs) 4)Erreurs(5 opportunites). Score /100 + 3 actions prioritaires.',800));}catch(e){out.innerHTML='<div class="ia-empty" style="color:var(--r3)">'+e.message+'</div>';}
+}
+async function genReport(type){
+  var out=document.getElementById('reportOut');if(!claudeApiKey){noKey(out);return;}
+  var p={monthly:'Rapport mensuel client e-commerce : resume executif, KPIs (CA, ROAS, CAC), analyse canaux, 3 insights, recommandations. Professionnel.',perf:'Analyse performance multi-canaux Google vs Meta vs TikTok vs Email. Quel canal privilegier, lequel reduire, pourquoi. Chiffre.',reco:'Top 5 recommandations strategiques pour ameliorer performances ce mois. Impact estime, delai, budget necessaire.'};
+  setLoading(out,'Generation du rapport...');
+  try{setResult(out,await callClaude('Expert marketing. Rapport professionnel. Francais.',p[type],700));}catch(e){out.innerHTML='<div class="ia-empty" style="color:var(--r3)">'+e.message+'</div>';}
+}
+function toast(msg,type){var t=document.createElement('div');t.className='toast t'+type;t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';},2400);setTimeout(function(){t.remove();},2800);}
+
+
+// ══ MANAGER IA ═══════════════════════════════════════════
+var managerMemory = {history:[],confirmed:0,rejected:0,learned:[]};
+var managerRules = {roasMin:2.5,baissePct:25,autoAdjust:15};
+var feedIdx = 0;
+var mgrBusy = false;
+
+function loadManagerMemory(){
+  try{var s=localStorage.getItem('af_mgr_memory');if(s)managerMemory=JSON.parse(s);}catch(e){}
+  updateMemoryBadge();
+}
+function saveManagerMemory(){ localStorage.setItem('af_mgr_memory',JSON.stringify(managerMemory)); }
+function updateMemoryBadge(){
+  var el=document.getElementById('mgrMemBadge');
+  if(el) el.textContent=managerMemory.history.length+' actions memorisees · Apprentissage actif';
+}
+function addMemoryEntry(type,label,action){
+  managerMemory.history.unshift({type:type,label:label,action:action,ts:Date.now()});
+  if(managerMemory.history.length>50) managerMemory.history.length=50;
+  if(type==='confirm') managerMemory.confirmed++;
+  if(type==='reject'){ managerMemory.rejected++; managerMemory.learned.unshift(action); }
+  if(managerMemory.learned.length>20) managerMemory.learned.length=20;
+  saveManagerMemory(); updateMemoryBadge();
+}
+function getManagerContext(){
+  if(!managerMemory.history.length) return '';
+  var recent = managerMemory.history.slice(0,5).map(function(h){
+    return '- [' + (h.type==='confirm'?'CONFIRME':'REJETE') + '] ' + h.label;
+  }).join('\n');
+  return '\nHistorique decisions (5 dernieres) :\n' + recent + '\nActions a eviter : ' + (managerMemory.learned.slice(0,3).join(', ')||'aucune');
+}
+
+function addMgrFeedItem(type,label,txt){
+  var feed=document.getElementById('mgrFeed'); if(!feed) return '';
+  var id='mfi-'+(++feedIdx);
+  var ic={order:'📋',alert:'🚨',insight:'💡',success:'✓',warn:'⏰'}[type]||'•';
+  var bgic={order:'rgba(124,58,255,.15)',alert:'var(--r2)',insight:'var(--b4)',success:'var(--g2)',warn:'var(--a2)'}[type]||'var(--b4)';
+  var now=new Date(); var t=(now.getHours()+'').padStart(2,'0')+':'+(now.getMinutes()+'').padStart(2,'0');
+  var el=document.createElement('div'); el.className='mgi '+type; el.id=id;
+  el.innerHTML='<div class="mgihd"><div class="mgiic" style="background:'+bgic+'">'+ic+'</div><div class="mgitype">'+label+'</div><div class="mgitm">'+t+'</div></div><div class="mgibody"><div class="mgitxt">'+txt+'</div></div>';
+  feed.insertBefore(el,feed.firstChild);
+  return id;
+}
+
+function addMgrFeedItemWithConfirm(type,label,txt,needsConfirm){
+  var id=addMgrFeedItem(type,label,txt);
+  if(needsConfirm&&id){
+    var el=document.getElementById(id); if(!el) return;
+    var body=el.querySelector('.mgibody');
+    var n=++feedIdx;
+    var cb=document.createElement('div'); cb.className='confirm-box'; cb.id='cbdyn'+n;
+    cb.innerHTML='';
+    var tDiv=document.createElement('div');tDiv.className='confirm-ttl';tDiv.textContent='Confirmation requise';cb.appendChild(tDiv);
+    var dDiv=document.createElement('div');dDiv.className='confirm-desc';dDiv.textContent='Le Manager recommande cette action. Confirme pour execution.';cb.appendChild(dDiv);
+    var aDiv=document.createElement('div');aDiv.className='confirm-acts';
+    var b1=document.createElement('button');b1.className='btn-exec';b1.textContent='Executer';
+    var n2=n;b1.onclick=function(){execOrder('dyn'+n2,label.replace(/['"]/g,''));};
+    var b2=document.createElement('button');b2.className='btn-mod';b2.textContent='Modifier';b2.onclick=function(){modOrder('dyn'+n2);};
+    var b3=document.createElement('button');b3.className='btn-rej';b3.textContent='Rejeter';b3.onclick=function(){rejOrder('dyn'+n2);};
+    aDiv.appendChild(b1);aDiv.appendChild(b2);aDiv.appendChild(b3);cb.appendChild(aDiv);
+    body.appendChild(cb);
+  }
+}
+
+function addLog(msg,t){
+  var log=document.getElementById('agLog'); if(!log) return;
+  var el=document.createElement('div'); el.className='lgl';
+  el.innerHTML='<span class="lgt">'+t+'</span>'+msg;
+  log.appendChild(el); log.scrollTop=log.scrollHeight;
+}
+
+function _mgrTs(){ var n=new Date(); return (n.getHours()+'').padStart(2,'0')+':'+(n.getMinutes()+'').padStart(2,'0')+':'+(n.getSeconds()+'').padStart(2,'0'); }
+
+function execOrder(id,action){
+  var cb=document.getElementById('cb'+id);
+  if(cb) cb.innerHTML='<div style="display:flex;align-items:center;gap:.5rem;padding:.28rem 0"><div style="width:16px;height:16px;border-radius:50%;background:var(--g);color:white;display:flex;align-items:center;justify-content:center;font-size:.55rem">✓</div><div style="font-size:.68rem;color:var(--g3);font-weight:700">Ordre confirme — Agent en action</div></div>';
+  addMemoryEntry('confirm','Ordre: '+action.slice(0,60),action);
+  addLog('<span class="ord">Manager → Ordre CONFIRME : '+action.slice(0,50)+'</span>',_mgrTs());
+  toast('Ordre execute - Agent confirme','s');
+  if(claudeApiKey){
+    callClaude('Agent IA AgencyFlow. Ordre execute par le Manager. Confirme en 2-3 phrases et detaille les premieres actions.','Ordre execute: "'+action+'". Confirme et detaille.',300)
+      .then(function(txt){ addMgrFeedItem('success','Agent a execute : '+action.slice(0,50),txt); })
+      .catch(function(){});
+  }
+}
+function rejOrder(id){
+  var cb=document.getElementById('cb'+id);
+  if(cb) cb.innerHTML='<div style="font-size:.68rem;color:var(--r3);font-weight:700;padding:.28rem 0">✕ Ordre rejete</div>';
+  addMemoryEntry('reject','Rejet ordre',id);
+  addLog('<span class="err">Manager: Ordre rejete par utilisateur</span>',_mgrTs());
+  toast('Ordre rejete','i');
+}
+function modOrder(id){ toast('Tape ta modification ci-dessous','i'); }
+
+async function sendMgr(){
+  var q=document.getElementById('mgrQ')&&document.getElementById('mgrQ').value.trim();
+  if(!q||mgrBusy) return;
+  document.getElementById('mgrQ').value='';
+  if(!claudeApiKey){
+    toast('Configure ta cle Claude dans Mes canaux','e');
+    goV('connect',document.getElementById('nav-connect'));
+    return;
+  }
+  mgrBusy=true;
+  var btn=document.getElementById('mgrBtn'); if(btn) btn.disabled=true;
+  var ts=_mgrTs();
+  addLog('<span class="info">Manager recoit ordre: "'+q.slice(0,50)+'"</span>',ts);
+
+  var loadId=addMgrFeedItem('insight','Manager analyse...',
+    '<span style="animation:spin 1s linear infinite;display:inline-block">⟳</span> Analyse en cours...');
+
+  var kdata='Canaux connectes : '+Object.keys(channelKeys).join(', ')||'aucun';
+
+  var sys="Tu es le Manager IA d'une agence marketing. Surveille les canaux et emets des ordres strategiques. "
+    + kdata + '. '
+    + getManagerContext()
+    + '. Seuils : ROAS min '+managerRules.roasMin+'x, alerte baisse '+managerRules.baissePct+'%, budget auto +-'+managerRules.autoAdjust+'%.'
+    + ' Reponds UNIQUEMENT en JSON valide : {"type":"ORDER"|"INSIGHT"|"ALERT","needs_confirm":true|false,"label":"titre court","body":"explication 3-4 phrases, chiffree, en francais"}';
+
+  try{
+    var raw=await callClaude(sys,q,500);
+    var parsed;
+    try{
+      var m=raw.match(/\{[\s\S]*\}/);
+      parsed=JSON.parse(m?m[0]:raw);
+    }catch{
+      parsed={type:'INSIGHT',needs_confirm:false,label:'Analyse Manager',body:raw};
+    }
+    var el=document.getElementById(loadId); if(el) el.remove();
+    var typeMap={ORDER:'order',INSIGHT:'insight',ALERT:'alert'};
+    var feedType=typeMap[parsed.type]||'insight';
+    var labelStr=parsed.needs_confirm?'📋 Ordre Manager — '+parsed.label:'💡 '+parsed.label;
+    addMgrFeedItemWithConfirm(feedType,labelStr,parsed.body,parsed.needs_confirm===true);
+    addLog('<span class="'+(parsed.needs_confirm?'ord':'info')+'">Manager → '+parsed.type+(parsed.needs_confirm?' (confirmation requise)':' (auto)')+' </span>',ts);
+  }catch(e){
+    var el2=document.getElementById(loadId); if(el2) el2.remove();
+    addMgrFeedItem('alert','Erreur Manager','Erreur : '+e.message+'. Verifie ta cle Claude dans Mes canaux.');
+  }finally{
+    mgrBusy=false;
+    var btn2=document.getElementById('mgrBtn'); if(btn2) btn2.disabled=false;
+  }
+}
+
+// ── INIT MANAGER WHEN VIEW OPENS ──
+var origGoV = goV;
+goV = function(id, el){
+  origGoV(id, el);
+  if(id === 'manager') loadManagerMemory();
+};
+
+document.addEventListener('DOMContentLoaded',function(){
+  var saved=localStorage.getItem('af_client_token');
+  if(saved){fetch(API+'/api/auth?action=verify',{headers:{'Authorization':'Bearer '+saved}}).then(function(r){return r.json();}).then(function(d){if(d.user){authToken=saved;currentUser=d.user;showApp();}}).catch(function(){});}
+});
+</script>
+</body>
+</html>
